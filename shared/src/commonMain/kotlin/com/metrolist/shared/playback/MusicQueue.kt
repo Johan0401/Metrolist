@@ -329,6 +329,13 @@ class MusicQueue {
         removeAt(setOf(index))
     }
 
+    fun removeEntryBeforeCurrent(entryKey: Long): Boolean {
+        val currentIndex = _currentIndex.value
+        val index = displayedEntries.indexOfFirst { it.key == entryKey }
+        if (index !in 0 until currentIndex) return false
+        return removeAt(setOf(index)) != null
+    }
+
     fun restore(removals: List<QueueRemoval>) {
         removals.asReversed().forEach(::restore)
     }

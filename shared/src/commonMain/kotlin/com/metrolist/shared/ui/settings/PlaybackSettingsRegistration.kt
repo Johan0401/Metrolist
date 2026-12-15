@@ -331,6 +331,14 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 description = stringResource(Res.string.prevent_duplicate_tracks_in_queue_desc),
                 checked = settings.preventDuplicateTracksInQueue,
             ) { settings.preventDuplicateTracksInQueue = it }
+            if (host.platform == SettingsPlatform.ANDROID) {
+                switch(
+                    id = "autoRemovePlayedFromQueue",
+                    title = stringResource(Res.string.auto_remove_played_from_queue),
+                    description = stringResource(Res.string.auto_remove_played_from_queue_desc),
+                    checked = settings.autoRemovePlayedFromQueue,
+                ) { settings.autoRemovePlayedFromQueue = it }
+            }
             switch(
                 id = "autoLoadMore",
                 title = stringResource(Res.string.auto_load_more),

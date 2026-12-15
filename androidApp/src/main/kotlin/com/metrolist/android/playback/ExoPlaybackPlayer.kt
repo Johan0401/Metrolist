@@ -1582,6 +1582,12 @@ class ExoPlaybackPlayer(
         return removal
     }
 
+    override fun removeCompletedQueueEntry(entryKey: Long): Boolean {
+        if (!queue.removeEntryBeforeCurrent(entryKey)) return false
+        cancelNextIfQueueTargetChanged()
+        return true
+    }
+
     override fun restoreQueueItems(removal: QueueRemoval) {
         queue.restore(removal)
         cancelNextIfQueueTargetChanged()

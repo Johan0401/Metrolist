@@ -3123,6 +3123,10 @@
     <string name="prevent_duplicate_tracks_in_queue">Prevent duplicate tracks in queue</string>
     <!-- Translators: Supporting text beneath the prevent duplicate tracks in queue option in the settings. -->
     <string name="prevent_duplicate_tracks_in_queue_desc">When you add a track already in the queue, remove its old entry</string>
+    <!-- Translators: Option label for removing played songs from the queue automatically in the settings. -->
+    <string name="auto_remove_played_from_queue">Remove played songs from queue</string>
+    <!-- Translators: Supporting text beneath the remove played songs from queue option in the settings. -->
+    <string name="auto_remove_played_from_queue_desc">Automatically remove songs from the queue once they finish playing</string>
     <!-- Translators: Supporting text beneath the skip silence option in the settings. -->
     <string name="skip_silence_desc">Fast forward through silent parts of songs</string>
     <string name="skip_silence_instant">Instant silence skip</string>

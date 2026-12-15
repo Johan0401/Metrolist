@@ -588,6 +588,7 @@ internal class AndroidQueueTransitions(
                 // The incoming song becomes current once it is audible; the outgoing player only fades out.
                 // Podcast SponsorBlock skips seek the current episode, which would cut the fade short, so a fade from or into
                 // an episode keeps the swap at the fade's end.
+                val earlyCompletedEntryKey = player.queueState.value.let { it.entries.getOrNull(it.currentIndex)?.key }
                 if (player.canFadeOutAfterPromotion &&
                     player.currentSong.value?.isPodcast != true &&
                     !nextSong.isPodcast &&
@@ -610,6 +611,7 @@ internal class AndroidQueueTransitions(
                     nextTrackPreloadAttempt = null
                     isCrossfading = false
                     crossfadeJob = null
+                    queue.removeCompletedQueueEntryIfEnabled(earlyCompletedEntryKey)
                     return@launch
                 }
                 crossfadeController.start(
@@ -669,6 +671,8 @@ internal class AndroidQueueTransitions(
                 }
                 crossfadeController.complete()
                 crossfadeFramesActive = false
+                val wasManualCrossfadeSkip = crossfadeSkip != null
+                val completedEntryKey = player.queueState.value.let { it.entries.getOrNull(it.currentIndex)?.key }
                 crossfadeSkip = null
                 var advanceAfterAbort = false
                 if (
@@ -683,12 +687,16 @@ internal class AndroidQueueTransitions(
                     nextTrackPreloadSourceSong = null
                     nextTrackPreloadExpectedInstanceId = 0L
                     nextTrackPreloadAttempt = null
+                    if (!wasManualCrossfadeSkip) queue.removeCompletedQueueEntryIfEnabled(completedEntryKey)
                 } else {
                     crossfadeController.cancel()
                     advanceAfterAbort = crossfadeCompletionGuard.takeConsumedCompletion()
                     player.setCrossfadeVolumes(100f, 0f)
                     cancelNextTrackPreload(resetAttempt = false)
-                    if (!advanceAfterAbort && expectedInstanceId == player.currentPlaybackInstanceId) player.skipToNext()
+                    if (!advanceAfterAbort && expectedInstanceId == player.currentPlaybackInstanceId) {
+                        player.skipToNext()
+                        if (!wasManualCrossfadeSkip) queue.removeCompletedQueueEntryIfEnabled(completedEntryKey)
+                    }
                 }
                 isCrossfading = false
                 crossfadeJob = null

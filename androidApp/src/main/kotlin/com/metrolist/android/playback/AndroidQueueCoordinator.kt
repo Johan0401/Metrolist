@@ -1262,6 +1262,20 @@ internal class AndroidQueueCoordinator(
         return transitions.startPreloadedNextAtEof(completedPlaybackInstanceId)
     }
 
+    internal fun removeCompletedQueueEntryIfEnabled(completedEntryKey: Long?) {
+        if (completedEntryKey == null ||
+            !Settings.shared.autoRemovePlayedFromQueue ||
+            repeatMode.value != Player.REPEAT_MODE_OFF ||
+            AndroidDeviceConnect.manager.remote.isActive ||
+            AndroidListenTogetherManager.isGuestPlaybackLocked
+        ) {
+            return
+        }
+        if (player.removeCompletedQueueEntry(completedEntryKey)) {
+            onSave()
+        }
+    }
+
     suspend fun advanceQueueAfterCurrent(completedPlaybackInstanceId: Long? = null) {
         if (transitions.consumeCrossfadeCompletion(completedPlaybackInstanceId) || transitions.isCrossfading) return
         if (completedPlaybackInstanceId != null && completedPlaybackInstanceId != player.currentPlaybackInstanceId) return
@@ -1280,11 +1294,16 @@ internal class AndroidQueueCoordinator(
             player.skipToQueueItem(index)
             return
         }
-        if (completedPlaybackInstanceId != null && transitions.consumePreloadedNext(completedPlaybackInstanceId)) return
+        val completedEntryKey = player.queueState.value.let { it.entries.getOrNull(it.currentIndex)?.key }
+        if (completedPlaybackInstanceId != null && transitions.consumePreloadedNext(completedPlaybackInstanceId)) {
+            removeCompletedQueueEntryIfEnabled(completedEntryKey)
+            return
+        }
         val sessionId = queueSessionId
 
         if (player.currentMediaItemIndex.value < player.songQueue.value.lastIndex) {
             player.skipToNext()
+            removeCompletedQueueEntryIfEnabled(completedEntryKey)
             return
         }
 
@@ -1294,6 +1313,7 @@ internal class AndroidQueueCoordinator(
             if (sessionId != queueSessionId) return
             if (player.currentMediaItemIndex.value < player.songQueue.value.lastIndex) {
                 player.skipToNext()
+                removeCompletedQueueEntryIfEnabled(completedEntryKey)
                 return
             }
         }
@@ -1317,6 +1337,7 @@ internal class AndroidQueueCoordinator(
         if (sessionId != queueSessionId) return
         if (player.currentMediaItemIndex.value < player.songQueue.value.lastIndex) {
             player.skipToNext()
+            removeCompletedQueueEntryIfEnabled(completedEntryKey)
             return
         }
 
@@ -1324,6 +1345,7 @@ internal class AndroidQueueCoordinator(
             val loaded = performAutoLoadMore(sessionId, player.currentSong.value?.id)
             if (loaded && sessionId == queueSessionId && player.currentMediaItemIndex.value < player.songQueue.value.lastIndex) {
                 player.skipToNext()
+                removeCompletedQueueEntryIfEnabled(completedEntryKey)
                 return
             }
         }

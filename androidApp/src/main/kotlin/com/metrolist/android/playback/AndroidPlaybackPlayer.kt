@@ -191,6 +191,8 @@ interface AndroidPlaybackPlayer {
 
     fun removeQueueItems(indices: Set<Int>): QueueRemoval?
 
+    fun removeCompletedQueueEntry(entryKey: Long): Boolean
+
     fun restoreQueueItems(removal: QueueRemoval)
 
     fun moveQueueItem(
