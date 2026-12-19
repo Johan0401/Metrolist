@@ -450,7 +450,7 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
     val canSeek = !isListenTogetherGuest && !isLive
 
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 2.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -681,6 +681,10 @@ fun StandardBottomPlayer(
                                 trackMarquee,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
+                                if (PlayerState.currentTrack?.isExplicit == true) {
+                                    ExplicitBadge()
+                                    Spacer(Modifier.width(4.dp))
+                                }
                                 artists.forEachIndexed { idx, artist ->
                                     Text(
                                         text = artist.displayName,
@@ -703,10 +707,6 @@ fun StandardBottomPlayer(
                                             color = colorScheme.onSurfaceVariant,
                                         )
                                     }
-                                }
-                                if (PlayerState.currentTrack?.isExplicit == true) {
-                                    Spacer(Modifier.width(4.dp))
-                                    ExplicitBadge()
                                 }
                             }
                         }
@@ -888,6 +888,10 @@ fun StandardBottomPlayer(
                                     trackMarquee,
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
+                                    if (PlayerState.currentTrack?.isExplicit == true) {
+                                        ExplicitBadge()
+                                        Spacer(Modifier.width(4.dp))
+                                    }
                                     artists.forEachIndexed { idx, artist ->
                                         Text(
                                             text = artist.displayName,
@@ -910,10 +914,6 @@ fun StandardBottomPlayer(
                                                 color = colorScheme.onSurfaceVariant,
                                             )
                                         }
-                                    }
-                                    if (PlayerState.currentTrack?.isExplicit == true) {
-                                        Spacer(Modifier.width(4.dp))
-                                        ExplicitBadge()
                                     }
                                 }
                             }
